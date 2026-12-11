@@ -2,15 +2,15 @@
 
 An experimental, local ComfyUI add-on that automatically keeps a readable record of each queued execution. No extra node is needed in your workflow. No additional Python packages are required.
 
-Version **0.2.0 preview** adds a local render dashboard. Recording was validated with ComfyUI **0.47.4** using CPU utility graphs saving native PNG and MP4 files, and with one real **Z-Image Turbo GPU image run on 0.48.2**. Python **3.12.11**, Windows. LTX inference remains unvalidated. This is a recording tool, not a reproducibility guarantee.
+Version **0.3.0 preview** adds confirmed record cleanup to the local render dashboard. Recording was validated with ComfyUI **0.47.4** using CPU utility graphs saving native PNG and MP4 files, and with one real **Z-Image Turbo GPU image run on 0.48.2**. Python **3.12.11**, Windows. LTX inference remains unvalidated. This is a recording tool, not a reproducibility guarantee.
 
-[Download the preview ZIP](https://github.com/diffusedframes/comfyui-render-recorder/releases/tag/v0.2.0-preview) · [Website guide](https://www.diffusedframes.com/guides/comfyui-render-records/) · [Report an issue](https://github.com/diffusedframes/comfyui-render-recorder/issues)
+[Download the preview ZIP](https://github.com/diffusedframes/comfyui-render-recorder/releases/tag/v0.3.0-preview) · [Website guide](https://www.diffusedframes.com/guides/comfyui-render-records/) · [Report an issue](https://github.com/diffusedframes/comfyui-render-recorder/issues)
 
 ## Install
 
 1. Stop ComfyUI.
 2. Extract the download. Copy the `diffusedframes_render_recorder` folder into your installation's `custom_nodes` directory. The file should end up at `custom_nodes/diffusedframes_render_recorder/__init__.py`, without an extra nested folder.
-3. Restart ComfyUI. Look for `[DF Render Recorder 0.2.0] Execution observation hooks installed.` in the startup log.
+3. Restart ComfyUI. Look for `[DF Render Recorder 0.3.0] Execution observation hooks installed.` in the startup log.
 4. Open `/df-render-recorder/` on the **same local address and port as your running ComfyUI**. For example, an installation on port 8000 uses `http://127.0.0.1:8000/df-render-recorder/`; one on 8188 uses `http://127.0.0.1:8188/df-render-recorder/`. Check for “Recording automatically.” No node needs to be connected.
 5. Drag `examples/recording-smoke-test.json` onto the canvas and run it. It saves one small, flat teal PNG without loading a model. Keep your existing workflow saved before opening the example.
 
@@ -18,13 +18,13 @@ ComfyUI Desktop: use its custom-node folder, not the application resources direc
 
 For a Git-based installation, clone this repository into `custom_nodes` instead of extracting the release ZIP. The root entry point loads the nested implementation. In a Git clone, `config.json` and the optional companion script are inside the nested `diffusedframes_render_recorder` directory; examples are at the repository root. Do not install both the clone and the ZIP.
 
-The preview is not listed in ComfyUI Manager yet. Users need no account for the ZIP. A future Registry listing requires the owner to set up a publisher account; see [Manager publication notes](docs/manager-publication.md).
+The preview is not listed in ComfyUI Manager yet. Users need no account for the ZIP. The `diffusedframes` publisher identity is configured, but Registry publication is still pending; see [Manager publication notes](docs/manager-publication.md).
 
 ## Find your record
 
 Open the dashboard at `/df-render-recorder/` to browse renders, preview saved images/video/audio, search prompts/model filenames/seeds, filter by output type or completion status, read captured prompts and settings, copy text, and download the original output or archive files. The library refreshes every 15 seconds while visible. It opens the newest record initially; select another run in the library to inspect it. Large archives are paginated in batches of 50.
 
-The dashboard is read-only. It never queues, modifies, deletes or publishes a render. It uses local assets, without a CDN, remote fonts, analytics or an account. Video playback depends on browser codec support; the original file remains downloadable. Unfinished records may have newer runtime details in `resolved-inputs.json` than in their summary. The JSON status API is still available at `/df-render-recorder/api/status` (and the older `/status` endpoint for API clients). Browsers opening the old status URL are redirected to the dashboard.
+The dashboard can delete recorder metadata after confirmation. It never queues, edits, deletes or publishes the original render. It uses local assets, without a CDN, remote fonts, analytics or an account. Video playback depends on browser codec support; the original file remains downloadable. Unfinished records may have newer runtime details in `resolved-inputs.json` than in their summary. The JSON status API is still available at `/df-render-recorder/api/status` (and the older `/status` endpoint for API clients). Browsers opening the old status URL are redirected to the dashboard.
 
 For temporary browsing without restarting a running ComfyUI instance, run the companion using the **same Python environment as ComfyUI**:
 
@@ -54,6 +54,15 @@ output/df_render_records/YYYY-MM-DD/<queued-prompt-id>/
 ```
 
 An API request may omit the UI workflow; the recorder cannot reconstruct its layout. `api-prompt.json` still records the submitted graph. Output nodes must report existing files inside ComfyUI's configured output directory for adjacent JSON files to be written. Temporary previews, arbitrary external saves and unreported files do not get sidecars; the job archive is still saved.
+
+## Delete records while keeping your renders
+
+- **Delete record** in the selected run opens a preview of the record archive and matching adjacent JSON files. Review the output filename and confirm **Delete record**. Cancel or Escape leaves every file untouched.
+- **Delete all records** is below the library. It applies to the whole library, including filtered-out records. Review the counts, type `DELETE ALL RECORDS` exactly and confirm.
+- Cleanup permanently removes only the recorder's fixed metadata files and verified adjacent sidecars. It preserves original images, videos and audio, exported Downloads copies, unrelated sidecars, and unknown files such as notes. Empty archive/date folders are removed only if they contain nothing else.
+- Deletion waits until recording is idle and shares the recorder's execution lock. It uses a short-lived, single-use confirmation tied to a snapshot; changed records must be reviewed again. Unreadable/unverifiable records are preserved and reported. File-permission errors can leave a partially cleaned record for retry; check the result.
+- Delete controls accept only local, same-origin dashboard requests. A network-hosted ComfyUI page can still browse records but cannot use cleanup remotely.
+- The optional companion delegates cleanup to the running ComfyUI backend. After upgrading, restart ComfyUI to enable the new controls. If ComfyUI is unavailable or still running an earlier add-on version, the companion remains a browser without deletion support.
 
 ## What is captured
 

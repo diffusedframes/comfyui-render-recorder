@@ -1,3 +1,87 @@
+/* Destructive actions operate on recorder metadata only. */
+.danger-text {
+  color: #e7a997;
+}
+.button.danger-text {
+  background: transparent;
+  border-color: #71504466;
+}
+.button.danger-button {
+  background: #ad4537;
+  border-color: #d57059;
+  color: #fff3ef;
+}
+.button.danger-button:hover:not(:disabled) {
+  background: #c15243;
+}
+.library-manage {
+  padding: 18px 5px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+.library-manage small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 4px;
+}
+dialog {
+  color: var(--text);
+  background: #101d24;
+  border: 1px solid #3c525b;
+  border-radius: 14px;
+  padding: 28px;
+  width: min(500px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  box-shadow: 0 30px 120px #000b;
+}
+dialog::backdrop {
+  background: #03090ed9;
+}
+dialog h2 {
+  font-size: 24px;
+  letter-spacing: -0.5px;
+  font-weight: 550;
+  margin: 0 0 16px;
+}
+dialog p {
+  color: #a9c1cb;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+dialog .preserve-note {
+  border: 1px solid #356157;
+  background: #18312d66;
+  color: #a8dfcd;
+  padding: 12px 14px;
+  border-radius: 7px;
+}
+dialog label {
+  display: block;
+  margin-top: 22px;
+  color: #b6cbd3;
+  font-size: 12px;
+}
+dialog input {
+  display: block;
+  width: 100%;
+  background: #091117;
+  color: #e2d5d0;
+  border: 1px solid #73564d;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 9px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
 @font-face {
   font-family: system;
   src: local("Inter"), local("Segoe UI");

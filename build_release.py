@@ -5,14 +5,14 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 NAME = "diffusedframes_render_recorder"
-FILES = ["__init__.py", "hooks.py", "recorder.py", "config.json", "dashboard.py", "dashboard/index.html", "dashboard/style.css", "dashboard/app.js"]
+FILES = ["__init__.py", "hooks.py", "recorder.py", "config.json", "dashboard.py", "deletion.py", "dashboard/index.html", "dashboard/style.css", "dashboard/app.js"]
 DOCS = ["README.md", "LICENSE", "VALIDATION.md", "docs/manager-publication.md"]
 
 
 def build():
     directory = ROOT / "dist"
     directory.mkdir(exist_ok=True)
-    destination = directory / "diffusedframes-render-recorder-0.2.0-preview.zip"
+    destination = directory / "diffusedframes-render-recorder-0.3.0-preview.zip"
     with ZipFile(destination, "w", ZIP_DEFLATED) as archive:
         for filename in FILES:
             archive.write(ROOT / NAME / filename, NAME + "/" + filename)

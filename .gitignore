@@ -2,3 +2,9 @@ __pycache__/
 *.py[cod]
 dist/
 .venv/
+
+.env*
+!.env.example
+*.log
+.pytest_cache/
+output/

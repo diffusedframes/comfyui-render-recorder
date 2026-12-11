@@ -1,4 +1,4 @@
-# Validation — 0.2.0 preview
+# Validation — 0.3.0 preview
 
 Checked 11 December 2026 on Windows, ComfyUI 0.47.4, Python 3.12.11, PyTorch 2.10.0+cu130.
 
@@ -32,3 +32,11 @@ No model was loaded or sampled for these integration checks. Test fixture nodes 
 - Long-running production use and performance/storage measurements.
 
 The café and tram studies remain paused. These recording checks do not validate or restart those studies.
+
+## 0.3.0 cleanup checks
+
+Twenty-five unit/backend tests passed locally, including ten cleanup tests. They cover cancellation/no writes during preparation, single/bulk metadata deletion, unchanged original image/video bytes, cached/shared outputs with distinct sidecars, unknown files inside archives, records created after a confirmation snapshot, stale/expired/replayed confirmations, active recording, mismatched sidecars, cross-origin requests, linked metadata, corrupt records and controlled unlink failures. Tests use disposable synthetic files; no user render or archive was deleted.
+
+The 0.3.0 repository-root package passed the PNG/MP4, linked-text, exact-seed, cached-output and controlled-failure integration checks on an isolated CPU-only ComfyUI 0.48.2 server. Browser checks confirmed single-record confirmation, bulk confirmation disabled until the exact phrase is entered, and cancellation retaining all three test records.
+
+HTTP integration cleanup then removed one synthetic run and the remaining two using the bulk action. Four original media files retained identical SHA-256 hashes, including an original PNG intentionally placed inside an archive folder. Unrelated JSON was retained and owned adjacent records were removed. The test required a dedicated disposable runtime marker; user records were untouched.

@@ -16,7 +16,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 LOG = logging.getLogger("diffusedframes.render_recorder")
 SECRET = re.compile(r"(^|[_\-.])(api[_-]?key|auth(?:orization)?(?:[_-]?token)?|access[_-]?token|refresh[_-]?token|token|password|passwd|secret(?:[_-]?key)?|cookie|credentials?|client[_-]?secret|bearer)(?:$|[_\-.])", re.I)
 TEXT = re.compile(r"prompt|text|caption|positive|negative|instruction", re.I)

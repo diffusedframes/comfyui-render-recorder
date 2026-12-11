@@ -1,4 +1,4 @@
-"""Read-only local archive browser; also runs without restarting ComfyUI."""
+"""Local archive browser with confirmed metadata-only cleanup."""
 from __future__ import annotations
 
 import argparse
@@ -8,6 +8,10 @@ from pathlib import Path
 from urllib.request import urlopen
 
 from aiohttp import web
+try:
+    from .deletion import alias
+except ImportError:  # Standalone companion and isolated module tests.
+    from deletion import alias
 
 PREFIX = "/df-render-recorder"
 FILES = {"run-record.json", "prompts.txt", "api-prompt.json", "workflow.json", "resolved-inputs.json", "history.json"}
@@ -21,8 +25,10 @@ class Archive:
         self.root = self.output / "df_render_records"
 
     def directory(self, key):
-        if not KEY.fullmatch(key):
+        if not isinstance(key, str) or not KEY.fullmatch(key) or key.split("/")[-1] in {".", ".."}:
             raise web.HTTPNotFound(text="Record not found")
+        if any(alias(path) for path in (self.root, self.root / key.split("/")[0], self.root / key)):
+            raise web.HTTPNotFound(text="Linked record folders are not supported")
         path = (self.root / key).resolve()
         if not self.root.resolve().is_relative_to(self.output) or not path.is_relative_to(self.root.resolve()) or not path.is_dir():
             raise web.HTTPNotFound(text="Record not found")
@@ -79,7 +85,7 @@ class Archive:
         return path
 
 
-def routes_for(archive, status_provider):
+def routes_for(archive, status_provider, deletion=None, mutation_proxy=None):
     routes = web.RouteTableDef()
     assets = Path(__file__).with_name("dashboard")
 
@@ -164,12 +170,53 @@ def routes_for(archive, status_provider):
             headers["Content-Disposition"] = "attachment; filename*=UTF-8''" + quote(path.name)
         return web.FileResponse(path, headers=headers)
 
+    async def mutate(request, action):
+        from urllib.parse import urlparse
+        import ipaddress
+        import asyncio
+        # Mutations are loopback-only even when ComfyUI itself is network-accessible.
+        try:
+            local = ipaddress.ip_address(request.remote or "").is_loopback
+        except ValueError:
+            local = False
+        origin = request.headers.get("Origin")
+        if not local or urlparse("//" + request.host).hostname not in {"127.0.0.1", "localhost", "::1"}:
+            raise web.HTTPForbidden(text="Record deletion is available only on this computer.")
+        if origin and origin != request.scheme + "://" + request.host:
+            raise web.HTTPForbidden(text="Cross-origin deletion is blocked.")
+        if request.headers.get("Sec-Fetch-Site") == "cross-site" or request.headers.get("X-DF-Recorder-Client") != "dashboard" or request.content_type != "application/json":
+            raise web.HTTPForbidden(text="Use the dashboard confirmation dialog.")
+        try:
+            payload = await request.json()
+            if not isinstance(payload, dict):
+                raise ValueError()
+        except (ValueError, TypeError):
+            raise web.HTTPBadRequest(text="Invalid deletion request.")
+        if mutation_proxy:
+            result = await asyncio.to_thread(mutation_proxy, action, payload)
+        elif deletion:
+            if action == "prepare":
+                result = await asyncio.to_thread(deletion.prepare, payload.get("scope"), payload.get("key"))
+            else:
+                result = await asyncio.to_thread(deletion.execute, payload.get("token"), payload.get("confirmation"))
+        else:
+            raise web.HTTPConflict(text="Restart ComfyUI with Render Recorder 0.3.0 to enable deletion.")
+        return web.json_response(result, headers={"Cache-Control": "no-store"})
+
+    @routes.post(PREFIX + "/api/deletion/prepare")
+    async def prepare_deletion(request):
+        return await mutate(request, "prepare")
+
+    @routes.post(PREFIX + "/api/deletion/execute")
+    async def execute_deletion(request):
+        return await mutate(request, "execute")
+
     return routes
 
 
-def mount_routes(target, archive, status_provider):
+def mount_routes(target, archive, status_provider, deletion=None):
     """ComfyUI exposes RouteTableDef, not an Application or mutable list."""
-    for route in routes_for(archive, status_provider):
+    for route in routes_for(archive, status_provider, deletion):
         target.route(route.method, route.path, **route.kwargs)(route.handler)
 
 
@@ -186,7 +233,7 @@ async def local_headers(request, handler):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Read-only local render dashboard")
+    parser = argparse.ArgumentParser(description="Local render dashboard; deletion is confirmed by the running ComfyUI recorder")
     parser.add_argument("--output-directory", required=True)
     parser.add_argument("--port", type=int, default=8191)
     parser.add_argument("--status-url", default="http://127.0.0.1:8000/df-render-recorder/status")
@@ -205,7 +252,26 @@ if __name__ == "__main__":
             value["comfyui_url"] = f"http://{parsed.netloc}/"
             return value
         except (OSError, ValueError):
-            return {"active": False, "version": "0.2.0", "message": "ComfyUI is not responding. Saved records remain available.", "dashboard_mode": "companion"}
+            return {"active": False, "version": "0.3.0", "deletion_available": False, "message": "ComfyUI is not responding. Saved records remain available.", "dashboard_mode": "companion"}
+    def proxy_mutation(action, payload):
+        # Delegate to the backend's recorder lock; never delete from a separate process.
+        current = current_status()
+        if not current.get("deletion_available") or Path(current.get("records_directory", "")).resolve() != store.root.resolve():
+            raise web.HTTPConflict(text="Restart ComfyUI with Render Recorder 0.3.0 to enable deletion for this output folder.")
+        from urllib.request import Request
+        from urllib.error import HTTPError
+        endpoint = "http://" + parsed.netloc + PREFIX + "/api/deletion/" + action
+        try:
+            request = Request(endpoint, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "X-DF-Recorder-Client": "dashboard"})
+            with urlopen(request, timeout=60) as response:
+                return json.load(response)
+        except HTTPError as error:
+            message = error.read().decode("utf-8", errors="replace")
+            if error.code >= 500:
+                raise web.HTTPBadGateway(text=message)
+            raise web.HTTPConflict(text=message)
+        except OSError:
+            raise web.HTTPConflict(text="The ComfyUI connection was interrupted. Refresh to check the records before retrying.")
     app = web.Application(middlewares=[local_headers])
-    app.add_routes(routes_for(store, current_status))
+    app.add_routes(routes_for(store, current_status, mutation_proxy=proxy_mutation))
     web.run_app(app, host="127.0.0.1", port=options.port, print=lambda s: print(s, flush=True))

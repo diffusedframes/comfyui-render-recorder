@@ -6,7 +6,7 @@ This preview is distributed through the Diffused Frames website and GitHub Relea
 
 The publisher needs to sign in to [Comfy Registry](https://registry.comfy.org/), create a publisher identity and create a publishing API key. The official [publishing guide](https://docs.comfy.org/registry/publishing) describes the steps. A Registry publisher ID is permanent; choose it deliberately.
 
-After the owner has created the publisher, fill in `PublisherId` under `[tool.comfy]` in `pyproject.toml`. Review the packaged file list and the [Registry standards](https://docs.comfy.org/registry/standards), then publish a suitable version with Comfy CLI or a deliberately configured release workflow. The included GitHub workflow only tests/packages; it does not publish to the Registry.
+The owner has created `@diffusedframes`; `PublisherId` is configured in `pyproject.toml`. Review the packaged file list and the [Registry standards](https://docs.comfy.org/registry/standards), then publish a suitable version with Comfy CLI or a deliberately configured release workflow. The included GitHub workflow only tests/packages; it does not publish to the Registry.
 
 Keep publishing keys out of files, issue reports and chat messages. Use a local secret prompt or GitHub Actions secret when actually configuring publication. Creating the GitHub repository does not establish a Registry listing or approval. Versioned Registry releases cannot be replaced in place.
 
