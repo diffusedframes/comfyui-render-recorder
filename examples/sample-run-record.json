@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "recorder_version": "0.1.0",
+  "record_status": "completed_success",
+  "prompt_id": "9aa14d15-bca2-4621-a81c-f271724a520b",
+  "record_id": "479b7fcc658f",
+  "started_at": "2026-12-11T11:42:10.024283+00:00",
+  "finished_at": "2026-12-11T11:42:10.090419+00:00",
+  "execution_observation_seconds": 0.078,
+  "files": {
+    "api_prompt": "api-prompt.json",
+    "ui_workflow": "workflow.json",
+    "resolved_inputs": "resolved-inputs.json",
+    "history": "history.json",
+    "prompts": "prompts.txt"
+  },
+  "text_inputs": {
+    "submitted": [
+      {
+        "node_id": "2",
+        "class_type": "DFRecorderFixtureText",
+        "input": "prompt",
+        "invocation_index": 0,
+        "list_index": 0,
+        "text": "Synthetic recorder validation; no client assets. 225adf7ef04e478d91139a8f82a0190d",
+        "source": "submitted_node_input"
+      }
+    ],
+    "resolved": [
+      {
+        "node_id": "2",
+        "class_type": "DFRecorderFixtureText",
+        "input": "prompt",
+        "invocation_index": 0,
+        "list_index": 0,
+        "text": "Synthetic recorder validation; no client assets. 225adf7ef04e478d91139a8f82a0190d",
+        "source": "resolved_node_input"
+      },
+      {
+        "node_id": "3",
+        "class_type": "DFRecorderFixtureConsumer",
+        "input": "text",
+        "invocation_index": 0,
+        "list_index": 0,
+        "text": "Synthetic recorder validation; no client assets. 225adf7ef04e478d91139a8f82a0190d | resolved locally | seed=18446744073709551615",
+        "source": "resolved_node_input"
+      }
+    ]
+  },
+  "settings": {
+    "submitted": [
+      {
+        "node_id": "1",
+        "class_type": "EmptyImage",
+        "input": "width",
+        "value": 64,
+        "source": "submitted_node_input",
+        "invocation_index": 0
+      },
+      {
+        "node_id": "1",
+        "class_type": "EmptyImage",
+        "input": "height",
+        "value": 64,
+        "source": "submitted_node_input",
+        "invocation_index": 0
+      },
+      {
+        "node_id": "2",
+        "class_type": "DFRecorderFixtureText",
+        "input": "seed",
+        "value": "18446744073709551615",
+        "source": "submitted_node_input",
+        "invocation_index": 0
+      },
+      {
+        "node_id": "5",
+        "class_type": "CreateVideo",
+        "input": "fps",
+        "value": 4.0,
+        "source": "submitted_node_input",
+        "invocation_index": 0
+      }
+    ],
+    "resolved": [
+      {
+        "node_id": "1",
+        "class_type": "EmptyImage",
+        "input": "width",
+        "value": [
+          64
+        ],
+        "source": "resolved_node_input",
+        "invocation_index": 0
+      },
+      {
+        "node_id": "1",
+        "class_type": "EmptyImage",
+        "input": "height",
+        "value": [
+          64
+        ],
+        "source": "resolved_node_input",
+        "invocation_index": 0
+      },
+      {
+        "node_id": "5",
+        "class_type": "CreateVideo",
+        "input": "fps",
+        "value": [
+          4.0
+        ],
+        "source": "resolved_node_input",
+        "invocation_index": 0
+      },
+      {
+        "node_id": "2",
+        "class_type": "DFRecorderFixtureText",
+        "input": "seed",
+        "value": [
+          "18446744073709551615"
+        ],
+        "source": "resolved_node_input",
+        "invocation_index": 0
+      }
+    ]
+  },
+  "model_file_inputs": {
+    "submitted": [],
+    "resolved": []
+  },
+  "environment": {
+    "python": "3.12.11",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "recorder_version": "0.1.0",
+    "comfyui_version": "0.47.4",
+    "torch_version": "2.10.0+cu130",
+    "cuda_runtime": "13.0",
+    "gpu": "NVIDIA GeForce RTX 3090"
+  },
+  "observed_custom_nodes": {
+    "df_recorder_fixture": {
+      "module_file_relative_to_custom_nodes": "df_recorder_fixture/__init__.py",
+      "package_version": null,
+      "version_status": "Version may be unavailable; preserve your environment snapshot."
+    }
+  },
+  "cached_node_ids": [],
+  "outputs": [
+    {
+      "node_id": "6",
+      "relative_output_path": "df_recorder_validation/video_00002_.mp4",
+      "size_bytes": 2554,
+      "node_cached": false
+    },
+    {
+      "node_id": "4",
+      "relative_output_path": "df_recorder_validation/image_00005_.png",
+      "size_bytes": 1038,
+      "node_cached": false
+    },
+    {
+      "node_id": "4",
+      "relative_output_path": "df_recorder_validation/image_00006_.png",
+      "size_bytes": 1038,
+      "node_cached": false
+    }
+  ],
+  "capture_errors": [],
+  "scope": [
+    "Text fields are indexed by node and input, not automatically identified as the final conditioning prompt.",
+    "Resolved inputs are captured when a node executes. Cached nodes may have submitted settings only.",
+    "Object/tensor payloads are omitted; node invocations are capped at 128, scalar lists at 512, text at 200000 characters, and nesting at 40.",
+    "Model filenames are recorded; weights, model hashes and referenced input files are not copied.",
+    "Known named credential fields are redacted; review all records before sharing, including positional workflow widgets.",
+    "An unfinished running record may indicate a crash; it does not establish a successful render."
+  ],
+  "example_note": "Actual synthetic CPU validation record. Text fixture nodes are test-only and are not included in the add-on. Not a generation benchmark."
+}

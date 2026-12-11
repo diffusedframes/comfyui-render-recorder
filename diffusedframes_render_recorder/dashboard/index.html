@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Render Recorder · Diffused Frames</title>
+    <link rel="stylesheet" href="assets/style.css" />
+    <script src="assets/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Render Recorder home"
+        ><span class="brand-icon"><i></i><i></i></span
+        ><span>Diffused Frames<small>RENDER RECORDER</small></span></a
+      >
+      <div class="top-actions">
+        <span class="local-label"><span class="dot"></span>Local workspace</span
+        ><a
+          id="open-comfy"
+          class="quiet-link"
+          href="/"
+          target="_blank"
+          rel="noopener"
+          >Open ComfyUI ↗</a
+        >
+      </div>
+    </header>
+    <main class="workspace">
+      <section class="intro">
+        <div>
+          <div class="eyebrow">FROM NOISE TO A RECORD</div>
+          <h1>Your renders, recorded<span>.</span></h1>
+          <p>The output. The prompt. The settings that made it.</p>
+        </div>
+        <div class="recorder-status" role="status">
+          <span id="status-dot" class="dot"></span>
+          <div>
+            <strong id="status-title">Connecting to recorder</strong
+            ><small id="status-subtitle"
+              >Checking your local installation…</small
+            >
+          </div>
+        </div>
+      </section>
+      <section class="library-shell" aria-label="Render library">
+        <aside class="library">
+          <div class="library-heading">
+            <h2>Library <span id="library-count">0</span></h2>
+            <button
+              id="refresh"
+              class="icon-button"
+              title="Refresh library"
+              aria-label="Refresh library"
+            >
+              ↻
+            </button>
+          </div>
+          <label class="search"
+            ><svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m16 16 4 4" /></svg
+            ><input
+              id="search"
+              type="search"
+              placeholder="Search prompts, models, seeds…"
+              aria-label="Search renders"
+          /></label>
+          <div class="filter-row" role="group" aria-label="Output type">
+            <button class="filter selected" data-kind="all" aria-pressed="true">
+              All <span id="count-all">0</span></button
+            ><button class="filter" data-kind="images" aria-pressed="false">
+              Images <span id="count-images">0</span></button
+            ><button class="filter" data-kind="videos" aria-pressed="false">
+              Videos <span id="count-videos">0</span>
+            </button>
+          </div>
+          <div class="sort-row">
+            <span>Newest first</span
+            ><select id="state" aria-label="Filter by run status">
+              <option value="all">All statuses</option>
+              <option value="completed_success">Completed</option>
+              <option value="completed_error">Failed</option>
+              <option value="running">Unfinished</option>
+            </select>
+          </div>
+          <div id="run-list" class="run-list" aria-label="Recorded runs"></div>
+          <button id="load-more" class="text-button" hidden>
+            Load more runs
+          </button>
+          <div class="library-footer">
+            <span class="small-lock">◇</span
+            ><span
+              >Stored on this computer.<br />No uploads. No account
+              needed.</span
+            >
+          </div>
+        </aside>
+        <section id="detail" class="detail" aria-live="polite">
+          <div class="empty-state">
+            <span class="empty-symbol">◫</span>
+            <h2>Your next render starts here</h2>
+            <p>
+              Run a workflow in ComfyUI. Its record will appear here
+              automatically.
+            </p>
+          </div>
+        </section>
+      </section>
+      <footer class="page-footer">
+        <span
+          >DIFFUSED FRAMES <span class="footer-divider">/</span> FROM NOISE TO
+          PRODUCTION</span
+        ><span>Read-only archive · <span id="version">Preview</span></span>
+      </footer>
+    </main>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "enabled": true,
+  "capture_resolved_inputs": true,
+  "write_adjacent_sidecars": true
+}
