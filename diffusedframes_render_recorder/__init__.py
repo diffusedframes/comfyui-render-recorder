@@ -54,11 +54,13 @@ def boot():
     def current_status():
         return {"version": VERSION, "active": active, "message": message,
                                   "records_directory": str(recorder.root), "completed_jobs_recorded": recorder.completed_count,
-                                  "last_record_directory": recorder.last_record, "configuration": config}
+                                  "last_record_directory": recorder.last_record, "configuration": config, "deletion_available": True}
 
     try:
         from .dashboard import Archive, mount_routes
-        mount_routes(PromptServer.instance.routes, Archive(folder_paths.get_output_directory()), current_status)
+        from .deletion import RecordDeletion
+        archive = Archive(folder_paths.get_output_directory())
+        mount_routes(PromptServer.instance.routes, archive, current_status, RecordDeletion(archive, recorder))
     except Exception as error:
         LOGGER.warning("[DF Render Recorder] Dashboard unavailable (%s); recording configuration is unchanged", type(error).__name__)
     return recorder

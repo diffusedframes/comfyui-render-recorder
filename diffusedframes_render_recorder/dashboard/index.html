@@ -42,6 +42,7 @@
           </div>
         </div>
       </section>
+      <p id="cleanup-result" class="info-banner" role="status" hidden></p>
       <section class="library-shell" aria-label="Render library">
         <aside class="library">
           <div class="library-heading">
@@ -101,6 +102,18 @@
               needed.</span
             >
           </div>
+          <div class="library-manage">
+            <button
+              id="delete-all"
+              class="text-button danger-text"
+              type="button"
+              disabled
+            >
+              Delete all records</button
+            ><small id="delete-availability"
+              >Checking deletion availability…</small
+            >
+          </div>
         </aside>
         <section id="detail" class="detail" aria-live="polite">
           <div class="empty-state">
@@ -117,9 +130,45 @@
         <span
           >DIFFUSED FRAMES <span class="footer-divider">/</span> FROM NOISE TO
           PRODUCTION</span
-        ><span>Read-only archive · <span id="version">Preview</span></span>
+        ><span>Local render archive · <span id="version">Preview</span></span>
       </footer>
     </main>
     <div id="toast" class="toast" role="status" hidden></div>
+    <dialog
+      id="delete-dialog"
+      aria-labelledby="delete-title"
+      aria-describedby="delete-description"
+    >
+      <form method="dialog" id="delete-form">
+        <p class="eyebrow danger-text">RECORD CLEANUP</p>
+        <h2 id="delete-title">Delete record?</h2>
+        <p id="delete-description">Preparing the list of metadata files…</p>
+        <p class="preserve-note">
+          Original images, videos and audio are kept. Copies already exported to
+          Downloads are also kept.
+        </p>
+        <p id="delete-skipped" class="capture-note" hidden></p>
+        <label id="delete-phrase-label" hidden
+          >Type <strong>DELETE ALL RECORDS</strong> to confirm<input
+            id="delete-phrase"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+        /></label>
+        <p id="delete-error" class="error-text" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="delete-cancel" type="button" class="button" autofocus>
+            Cancel</button
+          ><button
+            id="delete-confirm"
+            type="submit"
+            class="button danger-button"
+            disabled
+          >
+            Delete record
+          </button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>

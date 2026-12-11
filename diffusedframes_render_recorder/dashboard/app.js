@@ -21,6 +21,8 @@ const state = {
   request: 0,
   listRequest: 0,
   total: 0,
+  recordCount: 0,
+  canDelete: false,
 };
 const imageExt = new Set(["png", "jpg", "jpeg", "webp", "gif", "avif", "bmp"]);
 const videoExt = new Set(["mp4", "webm", "mov", "mkv"]);
@@ -131,7 +133,11 @@ async function refreshStatus() {
     $("#status-subtitle").textContent = s.active
       ? "Run a workflow. We’ll keep the record."
       : s.message || "Saved records are still available.";
-    $("#version").textContent = "v0.2.0 preview";
+    $("#version").textContent = "v0.3.0 preview";
+    state.canDelete =
+      !!s.deletion_available &&
+      ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
+    updateDeleteControls();
     const url = new URL(s.comfyui_url || location.origin);
     if (
       url.protocol === "http:" &&
@@ -157,6 +163,8 @@ async function loadRuns(more = false) {
     if (seq !== state.listRequest) return;
     state.runs = more ? state.runs.concat(data.runs) : data.runs;
     state.total = data.total;
+    state.recordCount = data.counts.all;
+    updateDeleteControls();
     for (const kind of ["all", "images", "videos"])
       $("#count-" + kind).textContent = data.counts[kind];
     $("#library-count").textContent = data.counts.all;
@@ -397,6 +405,14 @@ function renderDetail() {
   actions.append(
     download("↓ Download record", "run-record.json", "button primary"),
   );
+  const remove = button(
+    "Delete record",
+    () => openDeletion("record"),
+    "button danger-text",
+  );
+  remove.dataset.deleteRecord = "true";
+  remove.disabled = !state.canDelete;
+  actions.append(remove);
   append(heading, left, actions);
   detail.append(heading);
   const tabs = el("nav", "tabs");
@@ -746,6 +762,147 @@ function filesView(body) {
     );
   });
 }
+let deletionPlan = null;
+let deletionSequence = 0;
+let deletionBusy = false;
+const deletionDialog = $("#delete-dialog");
+function updateDeleteControls() {
+  $("#delete-all").disabled = !state.canDelete || !state.recordCount;
+  $("#delete-availability").textContent = state.canDelete
+    ? "Original media is kept."
+    : "Restart ComfyUI with 0.3.0 to enable cleanup locally.";
+  document
+    .querySelectorAll("[data-delete-record]")
+    .forEach((b) => (b.disabled = !state.canDelete));
+}
+async function postDeletion(action, payload) {
+  const response = await fetch(BASE + "/api/deletion/" + action, {
+    method: "POST",
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      "X-DF-Recorder-Client": "dashboard",
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw Error(await response.text());
+  return response.json();
+}
+function enableDeleteConfirm() {
+  $("#delete-confirm").disabled =
+    deletionBusy ||
+    !deletionPlan ||
+    !deletionPlan.records ||
+    (deletionPlan.scope === "all" &&
+      $("#delete-phrase").value !== "DELETE ALL RECORDS");
+}
+async function openDeletion(scope) {
+  if (!state.canDelete || deletionDialog.open) return;
+  const seq = ++deletionSequence;
+  deletionPlan = null;
+  $("#delete-title").textContent =
+    scope === "all" ? "Delete all records?" : "Delete this record?";
+  $("#delete-confirm").textContent =
+    scope === "all" ? "Delete all records" : "Delete record";
+  $("#delete-description").textContent =
+    "Checking which metadata files belong to these records…";
+  $("#delete-phrase").value = "";
+  $("#delete-phrase-label").hidden = scope !== "all";
+  $("#delete-skipped").hidden = true;
+  $("#delete-error").hidden = true;
+  $("#delete-cancel").disabled = false;
+  enableDeleteConfirm();
+  deletionDialog.showModal();
+  try {
+    const plan = await postDeletion("prepare", { scope, key: state.key });
+    if (seq !== deletionSequence || !deletionDialog.open) return;
+    deletionPlan = plan;
+    const filenames =
+      scope === "all"
+        ? " This applies to the whole library, including records hidden by filters."
+        : plan.output_names.length
+          ? " For: " + plan.output_names.join(", ") + "."
+          : " Only this selected record will be removed.";
+    $("#delete-description").textContent =
+      "Permanently remove " +
+      plan.records +
+      " record(s) and " +
+      plan.metadata_files +
+      " metadata file(s), including " +
+      plan.adjacent_json_files +
+      " adjacent JSON file(s)." +
+      filenames;
+    $("#delete-skipped").hidden = !plan.skipped_records;
+    $("#delete-skipped").textContent =
+      plan.skipped_records +
+      " unreadable or unverifiable record(s) will be preserved.";
+    enableDeleteConfirm();
+  } catch (error) {
+    if (seq === deletionSequence && deletionDialog.open) {
+      $("#delete-error").textContent = error.message;
+      $("#delete-error").hidden = false;
+    }
+  }
+}
+$("#delete-all").addEventListener("click", () => openDeletion("all"));
+$("#delete-cancel").addEventListener("click", () => deletionDialog.close());
+$("#delete-phrase").addEventListener("input", enableDeleteConfirm);
+deletionDialog.addEventListener("cancel", (event) => {
+  if (deletionBusy) event.preventDefault();
+});
+deletionDialog.addEventListener("close", () => {
+  ++deletionSequence;
+  deletionPlan = null;
+});
+$("#delete-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!deletionPlan || deletionBusy || $("#delete-confirm").disabled) return;
+  deletionBusy = true;
+  $("#delete-cancel").disabled = true;
+  enableDeleteConfirm();
+  try {
+    const result = await postDeletion("execute", {
+      token: deletionPlan.token,
+      confirmation:
+        deletionPlan.scope === "all"
+          ? $("#delete-phrase").value
+          : "DELETE RECORD",
+    });
+    if (result.deleted_keys.includes(state.key)) {
+      state.key = null;
+      state.detail = null;
+      ++state.request;
+    }
+    deletionDialog.close();
+    await loadRuns();
+    const message =
+      "Deleted " +
+      result.deleted_records +
+      " record(s). Original images, videos and audio were kept." +
+      (result.skipped_records
+        ? " " +
+          result.skipped_records +
+          " record(s) could not be verified and were preserved."
+        : "") +
+      (result.failed_records
+        ? " " +
+          result.failed_records +
+          " record(s) could not be fully removed; refresh and review them."
+        : "");
+    toast(message);
+    $("#cleanup-result").textContent = message;
+    $("#cleanup-result").hidden = false;
+  } catch (error) {
+    deletionPlan = null; // A changed/expired plan must be prepared and reviewed again.
+    $("#delete-error").textContent =
+      error.message + " Close this dialog and refresh before retrying.";
+    $("#delete-error").hidden = false;
+  } finally {
+    deletionBusy = false;
+    $("#delete-cancel").disabled = false;
+    enableDeleteConfirm();
+  }
+});
 let searchTimer;
 $("#search").addEventListener("input", () => {
   clearTimeout(searchTimer);

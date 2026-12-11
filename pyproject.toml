@@ -1,7 +1,7 @@
 [project]
 name = "diffusedframes-render-recorder"
-version = "0.2.0"
-description = "Automatic local ComfyUI prompt/settings records with a read-only render dashboard"
+version = "0.3.0"
+description = "Automatic local ComfyUI prompt/settings records with a local render dashboard"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }
 dependencies = ["aiohttp>=3.10,<4"]
@@ -13,5 +13,5 @@ Issues = "https://github.com/diffusedframes/comfyui-render-recorder/issues"
 
 [tool.comfy]
 DisplayName = "Diffused Frames Render Recorder"
-# PublisherId is intentionally absent until the owner creates a Registry publisher.
+PublisherId = "diffusedframes"
 # This preview has not been submitted to or listed in the Registry/Manager.
