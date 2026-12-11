@@ -223,7 +223,7 @@ class DashboardTests(IsolatedAsyncioTestCase):
         plan = await self.plan()
         original = Path.unlink
         def guarded_unlink(path, *args, **kwargs):
-            if path == adjacent:
+            if path.resolve() == adjacent.resolve():
                 raise PermissionError("controlled test")
             return original(path, *args, **kwargs)
         with patch.object(Path, "unlink", guarded_unlink):

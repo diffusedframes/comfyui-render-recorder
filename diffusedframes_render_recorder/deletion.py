@@ -143,7 +143,7 @@ class RecordDeletion:
                         path.unlink()
                         removed += 1
                     deleted.append(group["key"])
-                    if self.recorder.last_record == str(group["directory"]):
+                    if self.recorder.last_record and Path(self.recorder.last_record).resolve() == group["directory"]:
                         self.recorder.last_record = None
                     # Empty folders only; images, videos, notes and unknown files are never removed.
                     for folder in (group["directory"], group["directory"].parent):
